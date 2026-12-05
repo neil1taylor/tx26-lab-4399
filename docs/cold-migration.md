@@ -2,16 +2,42 @@
 sidebar_position: 4
 ---
 
-# Cold Migration – Migrate a VMware VM to ROVS
+# Migrate a VMware VM to OpenShift Virtualization with MTV
 
-## Overview & Purpose
-Modernizing legacy virtualized infrastructure requires a predictable, automated, and non-disruptive pathway from VMware vSphere to Red Hat OpenShift Virtualization on IBM Cloud (ROVS). The **Migration Toolkit for Virtualization (MTV)** orchestrates the discovery, conversion, resource mapping, and execution needed to migrate virtual machines at scale.
+In this lab you cold-migrate a powered-off VMware VM to Red Hat OpenShift Virtualization on IBM Cloud (ROVS) using the Migration Toolkit for Virtualization.
 
-In this lab, you will perform an end-to-end **Cold Migration**. The source VMware VM is powered off, ensuring zero data drift while MTV:
+## Overview and purpose
+The **Migration Toolkit for Virtualization (MTV)** orchestrates the discovery, conversion, resource mapping, and execution needed to migrate virtual machines from VMware vSphere to ROVS at scale.
+
+In a **cold migration** the source VMware VM is powered off, so no data changes while MTV:
 1. Connects securely to the VMware vCenter provider across the IBM Cloud Transit Gateway.
 2. Converts the VM disk format from **VMDK** to native KubeVirt container disks via `virt-v2v` and injects required VirtIO drivers.
 3. Translates source VMware network port groups and datastores to OpenShift Localnet CUDNs and OpenShift Data Foundation (ODF / Ceph) storage classes.
 4. Generates declarative `VirtualMachine` Custom Resources in OpenShift and launches the migrated workload.
+
+---
+
+## Before you begin
+
+- A lab number, which replaces `<your lab number>` in every name below.
+- Access to the OpenShift web console of the lab cluster, with your lab project `lab-4399-ph-lab-<your lab number>`.
+- A powered-off source VM in the **lab-4399** folder of the vCenter provider `ocp-gym-vc`. This is your lab VM.
+- The Migration Toolkit for Virtualization operator, already installed on the cluster. The console menu shows **Migration for Virtualization** when it is.
+
+Time to complete: 25 minutes.
+
+## Terms used in this lab
+
+- **MTV (Migration Toolkit for Virtualization)**: the operator that moves VMs from VMware to OpenShift Virtualization. It is based on the upstream Konveyor Forklift project.
+- **ROVS**: Red Hat OpenShift Virtualization Service on IBM Cloud, the migration target.
+- **VMDK**: the VMware virtual disk file format.
+- **`virt-v2v`**: the tool MTV runs to convert guest drivers, partitions and disk formats to KubeVirt-native formats.
+- **VirtIO drivers**: drivers that let a guest operating system use KVM virtual devices.
+- **CUDN (ClusterUserDefinedNetwork)**: an OpenShift cluster-wide network definition. A **Localnet** CUDN attaches VMs to a physical VLAN.
+- **ODF (OpenShift Data Foundation)**: the storage layer, backed by Ceph, that provides the target storage class.
+- **Network map**: an MTV rule that routes each source VM network to a target OpenShift network.
+- **Storage map**: an MTV rule that connects each source VMware datastore to a target Kubernetes `StorageClass`.
+- **Provider**: a source or target platform that MTV connects to. `ocp-gym-vc` is the source vCenter and `host` is the local OpenShift cluster.
 
 ---
 
@@ -26,7 +52,7 @@ By completing this lab, you will be able to:
 
 ## Architecture & Data Flow Diagram
 
-The diagram below illustrates the end-to-end migration topology connecting VMware Cloud Foundation (VCF) on Classic Infrastructure to OpenShift Virtualization on IBM Cloud VPC:
+The first diagram illustrates the end-to-end migration topology connecting VMware Cloud Foundation (VCF) on Classic Infrastructure to OpenShift Virtualization on IBM Cloud VPC:
 
 ![MTV Migration Architecture](/img/lab/arch-migrate-mtv.png)
 
@@ -35,17 +61,6 @@ The diagram below illustrates the end-to-end migration topology connecting VMwar
 Once migrated, the workload attaches to the shared **Localnet CUDN** (`lab-common` / VLAN 500) on the dedicated VPC Subnet for migrated VMs (`10.26.6.0/24`):
 
 ![Target Network Architecture for Migrated VMs](/img/lab/arch-migrate-target-net.png)
-
----
-
-## Key Concepts
-
-- **Migration Toolkit for Virtualization (MTV)**: Operator-driven migration platform based on upstream Konveyor Forklift.
-- **`virt-v2v` Disk Conversion**: Converts guest operating system drivers, partitions, and disk formats to KubeVirt-native formats.
-- **Storage Mapping**: Declarative translation rule connecting source VMware datastores to target Kubernetes `StorageClass` definitions backed by Ceph.
-- **Network Mapping**: Declarative rule routing source VM network traffic directly to target OpenShift CUDNs.
-
-⏱️ **Estimated Completion Time:** 25 minutes
 
 ---
 
