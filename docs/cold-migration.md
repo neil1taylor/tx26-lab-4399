@@ -19,7 +19,7 @@ In a **cold migration** the source VMware VM is powered off, so no data changes 
 
 ## Before you begin
 
-- A lab number, which replaces `<your lab number>` in every name below.
+- A lab number, which replaces `<your lab number>` in every name in the steps.
 - Access to the OpenShift web console of the lab cluster, with your lab project `lab-4399-ph-lab-<your lab number>`.
 - A powered-off source VM in the **lab-4399** folder of the vCenter provider `ocp-gym-vc`. This is your lab VM.
 - The Migration Toolkit for Virtualization operator, already installed on the cluster. The console menu shows **Migration for Virtualization** when it is.
